@@ -11,6 +11,22 @@ sombras, caché de imágenes, indicador de pasos en la configuración inicial)
 y comportamiento en segundo plano estilo Wallpaper Engine (ícono en la
 bandeja del sistema).
 
+### Pantalla de inicio y arranque silencioso
+
+**Pantalla de inicio (splash).** Al abrir la app aparece una tarjeta sin
+bordes con el logo, el nombre y la versión, y una barra de carga animada
+(`SplashWindow.xaml`). Mientras se ve, `App.xaml.cs` arma la ventana
+principal (preferencias, catálogo e imagen); después hace un fundido hacia
+ella. Se queda al menos 1,5 s para que no "parpadee" en equipos rápidos.
+El logo en PNG (`Assets/logo.png`) va embebido como recurso y también se
+muestra en la pantalla de bienvenida.
+
+**Arranque silencioso con Windows.** La entrada del registro (y el acceso
+directo del instalador) agregan `--minimized`. Con ese argumento la app
+arranca directo en la bandeja del sistema, sin splash ni ventana. Si una
+versión anterior ya había registrado el inicio sin el argumento, la app lo
+corrige sola la próxima vez que se abre. `Iniciar.bat` reenvía el argumento.
+
 ### Versión portable, seguridad y animaciones (Fase 16)
 
 **Versión portable.** Ejecutá `.\Crear-Portable.ps1` en la carpeta del
@@ -248,8 +264,10 @@ del sistema (junto al reloj de Windows).
 - Para confirmarlo a mano: `Win + R` → `shell:startup` no aplica acá (esa
   carpeta es para accesos directos); en su lugar se puede verificar la
   clave del registro con el Editor del Registro (`regedit`), navegando a
-  esa ruta y buscando el valor `ProductivityWallpaper`, o reiniciando
-  Windows y viendo que la app se abre sola.
+  esa ruta y buscando el valor `ProductivityWallpaper` (debe terminar en
+  `--minimized`), o reiniciando Windows y viendo que el ícono aparece solo
+  en la bandeja, **sin** que se abra la ventana ni la pantalla de inicio.
+- Para probarlo sin reiniciar: `publish\ProductivityWallpaper.exe --minimized`.
 
 ### Probar el comportamiento en segundo plano (estilo Wallpaper Engine)
 

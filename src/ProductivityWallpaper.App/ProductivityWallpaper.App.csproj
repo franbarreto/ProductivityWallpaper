@@ -38,6 +38,9 @@
     <Content Include="Assets\app.ico">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
+    <!-- Logo en PNG para la pantalla de inicio y la bienvenida: va embebido
+         en el ensamblado (Resource) y se usa desde XAML como /Assets/logo.png. -->
+    <Resource Include="Assets\logo.png" />
   </ItemGroup>
 
 </Project>

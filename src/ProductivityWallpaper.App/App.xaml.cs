@@ -37,6 +37,48 @@ public partial class App : Application
         };
 
         base.OnStartup(e);
+
+        // Windows la abre con --minimized al iniciar sesión (ver
+        // WindowsStartupService): en ese caso arranca directo en la bandeja,
+        // sin splash ni ventana, para no interrumpir al usuario.
+        var startInTray = e.Args.Any(arg => string.Equals(arg, "--minimized", StringComparison.OrdinalIgnoreCase));
+        if (startInTray)
+        {
+            var main = new MainWindow();
+            MainWindow = main;
+            main.StartInTray();
+        }
+        else
+        {
+            LaunchWithSplash();
+        }
+    }
+
+    /// <summary>
+    /// Muestra la pantalla de inicio, arma la ventana principal mientras
+    /// tanto y hace el cambio con un fundido. Es async void a propósito: si
+    /// algo falla, la excepción vuelve al hilo de UI y la atrapa
+    /// OnDispatcherUnhandledException como cualquier otro error.
+    /// </summary>
+    private async void LaunchWithSplash()
+    {
+        var splash = new SplashWindow();
+        splash.Show();
+
+        // Deja que el splash se dibuje y empiece su animación antes de ocupar
+        // el hilo de UI cargando preferencias, catálogo e imágenes.
+        await Task.Delay(300);
+
+        var main = new MainWindow();
+        // WPF toma como MainWindow la primera ventana creada (el splash); se
+        // corrige acá para que ShutdownMode=OnMainWindowClose siga apuntando
+        // a la ventana real y cerrar el splash no termine la app.
+        MainWindow = main;
+
+        await splash.WaitForMinimumDisplayAsync();
+        main.Show();
+        await splash.FadeOutAndCloseAsync();
+        main.Activate();
     }
 
     protected override void OnExit(ExitEventArgs e)

@@ -81,6 +81,13 @@ public class MainViewModel : ViewModelBase
             // borró la entrada a mano (o la máquina es otra), la preferencia
             // guardada no debe mentirle a la UI.
             _draft.StartWithWindows = _startupService.IsEnabled();
+            if (_draft.StartWithWindows)
+            {
+                // Reescribe la entrada del registro con el comando actual:
+                // corrige la ruta si la carpeta de la app se movió, y agrega
+                // --minimized a las entradas creadas por versiones anteriores.
+                _startupService.Enable();
+            }
             _localization.CurrentLanguage = _draft.Language;
             ShowWallpaperPreview();
         }

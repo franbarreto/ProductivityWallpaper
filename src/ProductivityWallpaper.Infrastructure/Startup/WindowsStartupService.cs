@@ -16,6 +16,12 @@ public class WindowsStartupService : IStartupService
     private const string RunKeyPath = @"Software\Microsoft\Windows\CurrentVersion\Run";
     private const string ValueName = "ProductivityWallpaper";
 
+    /// <summary>
+    /// Argumento con el que Windows abre la app al iniciar sesión: App.xaml.cs
+    /// lo detecta y arranca escondida en la bandeja, sin splash ni ventana.
+    /// </summary>
+    public const string MinimizedArgument = "--minimized";
+
     public bool Enable()
     {
         var command = GetStartupCommand();
@@ -74,6 +80,7 @@ public class WindowsStartupService : IStartupService
     ///    portable en una PC que bloquea el .exe), el lanzador Iniciar.bat que
     ///    viaja en la misma carpeta, que ya sabe probar las dos formas.
     /// Con "dotnet run" no hay ninguno de los dos y Enable() devuelve false.
+    /// En ambos casos se agrega --minimized para que arranque en la bandeja.
     /// </summary>
     private static string? GetStartupCommand()
     {
@@ -82,13 +89,13 @@ public class WindowsStartupService : IStartupService
             path.EndsWith("ProductivityWallpaper.exe", StringComparison.OrdinalIgnoreCase) &&
             !path.Contains('"'))
         {
-            return $"\"{path}\"";
+            return $"\"{path}\" {MinimizedArgument}";
         }
 
         var launcher = Path.Combine(AppContext.BaseDirectory, "Iniciar.bat");
         if (File.Exists(launcher) && !launcher.Contains('"'))
         {
-            return $"\"{launcher}\"";
+            return $"\"{launcher}\" {MinimizedArgument}";
         }
 
         return null;

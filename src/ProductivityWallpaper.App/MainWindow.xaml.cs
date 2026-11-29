@@ -42,8 +42,38 @@ public partial class MainWindow : Window
         StateChanged += OnStateChanged;
     }
 
-    private void OnLoaded(object? sender, RoutedEventArgs e)
+    private void OnLoaded(object? sender, RoutedEventArgs e) => EnsureTrayIcon();
+
+    /// <summary>
+    /// Arranque con Windows (argumento --minimized): la app queda funcionando
+    /// solo en la bandeja del sistema, sin abrir la ventana ni el splash, igual
+    /// que Discord o Steam. La ventana recién aparece si el usuario la pide
+    /// desde la bandeja. Si todavía no se completó la configuración inicial no
+    /// hay nada que hacer en segundo plano, así que se muestra normalmente.
+    /// </summary>
+    public void StartInTray()
     {
+        if (_mainViewModel.CurrentViewModel is WelcomeViewModel)
+        {
+            Show();
+            return;
+        }
+
+        EnsureTrayIcon();
+    }
+
+    /// <summary>
+    /// Crea el ícono de la ventana y el de la bandeja una sola vez. Se llama
+    /// desde Loaded (arranque normal) o desde StartInTray (arranque oculto,
+    /// donde Loaded no ocurre hasta que la ventana se muestra por primera vez).
+    /// </summary>
+    private void EnsureTrayIcon()
+    {
+        if (_trayIconService is not null)
+        {
+            return;
+        }
+
         var iconPath = System.IO.Path.Combine(AppContext.BaseDirectory, "Assets", "app.ico");
         TrySetWindowIcon(iconPath);
 
@@ -71,6 +101,7 @@ public partial class MainWindow : Window
         if (_isExiting)
         {
             _trayIconService?.Dispose();
+            _trayIconService = null;
             return;
         }
 
@@ -149,11 +180,16 @@ public partial class MainWindow : Window
 
     private void ExitApplication()
     {
-        // _isExiting = true hace que OnClosing esta vez deje seguir el cierre
-        // real en lugar de ocultar la ventana. Al cerrarse la última ventana,
-        // ShutdownMode=OnMainWindowClose (ver App.xaml) termina el proceso; los widgets de escritorio ya se cerraron arriba.
+        // _isExiting = true hace que OnClosing deje seguir el cierre real en
+        // lugar de ocultar la ventana. Se usa Shutdown() y no Close() porque,
+        // si la app arrancó oculta en la bandeja (--minimized), la ventana
+        // puede no haberse mostrado nunca, y en ese caso cerrarla no
+        // terminaría el proceso. Los widgets de escritorio se cierran en
+        // _mainViewModel.Shutdown().
         _isExiting = true;
         _mainViewModel.Shutdown();
-        Close();
+        _trayIconService?.Dispose();
+        _trayIconService = null;
+        Application.Current.Shutdown();
     }
 }
