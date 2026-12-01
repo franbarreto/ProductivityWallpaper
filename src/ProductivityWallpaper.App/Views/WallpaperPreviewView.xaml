@@ -8,42 +8,49 @@
             <ColumnDefinition Width="*" />
         </Grid.ColumnDefinitions>
 
-        <!-- Tarjeta del wallpaper. El color de estilo siempre va de fondo
-             (marco), y arriba se superpone la imagen COMPLETA sin recortar:
-             estas imágenes son panorámicas (16:9) y esta tarjeta es más
-             angosta y alta, así que recortar para llenarla cortaba la frase
-             de los costados. Con la imagen completa, nunca se corta nada. -->
-        <Border Grid.Column="0" CornerRadius="18" Effect="{DynamicResource CardShadow}"
-                Background="{Binding PlaceholderColorHex, Converter={StaticResource HexToBrushConverter}}">
-            <Grid>
-                <Border CornerRadius="18"
-                        Visibility="{Binding HasImage, Converter={StaticResource BoolToVisibilityConverter}}"
-                        RenderOptions.BitmapScalingMode="HighQuality">
-                    <Border.Background>
-                        <MultiBinding Converter="{StaticResource ImageOrColorBrushConverter}">
-                            <Binding Path="ImageFullPath" />
-                            <Binding Path="PlaceholderColorHex" />
-                        </MultiBinding>
-                    </Border.Background>
-                </Border>
+        <!-- Tarjeta del wallpaper con la misma proporción que la pantalla
+             (16:9): así la vista previa se ve igual que el escritorio, sin
+             franjas vacías arriba y abajo ni texto achicado. Va centrada
+             verticalmente en su columna. -->
+        <StackPanel Grid.Column="0" VerticalAlignment="Center">
+            <Border Width="380" Height="214" CornerRadius="16" Effect="{DynamicResource CardShadow}"
+                    Background="{Binding PlaceholderColorHex, Converter={StaticResource HexToBrushConverter}}">
+                <Grid>
+                    <Border CornerRadius="16"
+                            Visibility="{Binding HasImage, Converter={StaticResource BoolToVisibilityConverter}}"
+                            RenderOptions.BitmapScalingMode="HighQuality">
+                        <Border.Background>
+                            <MultiBinding Converter="{StaticResource ImageOrColorBrushConverter}">
+                                <Binding Path="ImageFullPath" />
+                                <Binding Path="PlaceholderColorHex" />
+                            </MultiBinding>
+                        </Border.Background>
+                    </Border>
 
-                <Grid Margin="26" Visibility="{Binding HasImage, Converter={StaticResource InverseBoolToVisibilityConverter}}">
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="*" />
-                        <RowDefinition Height="Auto" />
-                    </Grid.RowDefinitions>
+                    <Grid Margin="24,18" Visibility="{Binding HasImage, Converter={StaticResource InverseBoolToVisibilityConverter}}">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="*" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
 
-                    <TextBlock Grid.Row="0" Text="{Binding Quote}" FontSize="22" FontWeight="SemiBold"
-                               TextWrapping="Wrap" VerticalAlignment="Center"
-                               Foreground="{Binding PlaceholderTextColorHex, Converter={StaticResource HexToBrushConverter}}" />
+                        <TextBlock Grid.Row="0" Text="{Binding Quote}" FontSize="17" FontWeight="SemiBold"
+                                   TextWrapping="Wrap" TextAlignment="Center" VerticalAlignment="Center"
+                                   LineHeight="23" TextTrimming="CharacterEllipsis"
+                                   Foreground="{Binding PlaceholderTextColorHex, Converter={StaticResource HexToBrushConverter}}" />
 
-                    <TextBlock Grid.Row="1" Text="{Binding AuthorText}"
-                               Visibility="{Binding HasAuthor, Converter={StaticResource BoolToVisibilityConverter}}"
-                               FontSize="13" HorizontalAlignment="Right" Margin="0,14,0,0"
-                               Foreground="{Binding PlaceholderTextColorHex, Converter={StaticResource HexToBrushConverter}}" />
+                        <TextBlock Grid.Row="1" Text="{Binding AuthorText}"
+                                   Visibility="{Binding HasAuthor, Converter={StaticResource BoolToVisibilityConverter}}"
+                                   FontSize="12" HorizontalAlignment="Center" Margin="0,8,0,0" Opacity="0.8"
+                                   Foreground="{Binding PlaceholderTextColorHex, Converter={StaticResource HexToBrushConverter}}" />
+                    </Grid>
                 </Grid>
-            </Grid>
-        </Border>
+            </Border>
+
+            <!-- "Base" de monitor: un detalle mínimo que deja claro que la
+                 tarjeta es una vista previa del escritorio. -->
+            <Border Width="70" Height="10" Margin="0,0,0,0" Background="{StaticResource ControlFillBrush}" />
+            <Border Width="130" Height="6" CornerRadius="3" Background="{StaticResource ControlFillBrush}" />
+        </StackPanel>
 
         <!-- Panel derecho: detalles, rotación, "Cambiar ahora" y acceso a configuración -->
         <ScrollViewer Grid.Column="2" VerticalScrollBarVisibility="Auto">
@@ -113,7 +120,7 @@
                             <ColumnDefinition Width="*" />
                             <ColumnDefinition Width="Auto" />
                         </Grid.ColumnDefinitions>
-                        <TextBlock Grid.Column="0" Text="{Binding StartWithWindowsLabel}" Style="{StaticResource ValueText}"
+                        <TextBlock Grid.Column="0" Text="{Binding StartWithWindowsLabel}" Style="{StaticResource ValueText}" FontSize="15"
                                    VerticalAlignment="Center" />
                         <CheckBox Grid.Column="1" Style="{StaticResource ToggleSwitch}"
                                   IsChecked="{Binding StartWithWindows, Mode=TwoWay}" VerticalAlignment="Center" />

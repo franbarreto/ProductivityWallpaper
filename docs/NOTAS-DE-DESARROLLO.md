@@ -202,20 +202,25 @@ Si en vez de pasar la carpeta `publish\` preferís un instalador de verdad
 marcable desde el propio instalador), usá el script de Inno Setup incluido
 en `installer\ProductivityWallpaper.iss`:
 
-1. Instalá [Inno Setup](https://jrsoftware.org/isdl.php) (gratis, un .exe
-   chico).
-2. Generá el publish como en el paso anterior (`dotnet publish ...`), para
-   que exista la carpeta `publish\` con el `.exe` adentro.
-3. Abrí `installer\ProductivityWallpaper.iss` con Inno Setup Compiler y
-   presioná **Compile** (o F9).
-4. El instalador queda en `installer\output\ProductivityWallpaperSetup.exe`
+1. Instalá Inno Setup 6: `winget install JRSoftware.InnoSetup`.
+2. Desde la carpeta del proyecto ejecutá:
+   `powershell -ExecutionPolicy Bypass -File .\Crear-Portable.ps1 -Instalador`
+   (hace el `dotnet publish` autónomo y compila el `.iss` con la versión del `.csproj`).
+3. El instalador queda en `installer\output\ProductivityWallpaper-X.Y.Z-Setup.exe`
    — ese es el archivo que le compartís a cualquiera para instalar la app,
    sin que necesite .NET ni nada más.
+
+Para publicarlo en GitHub no hace falta compilar nada a mano: subí una
+etiqueta (`git tag v1.2.0` y `git push origin v1.2.0`) o usá *Actions >
+Release > Run workflow*, y el workflow arma el instalador, los `.zip` y
+`SHA256SUMS.txt` y crea el Release.
 
 El instalador no pide permisos de administrador (se instala para el
 usuario actual), deja accesos directos en el Menú Inicio y, si se tilda,
 en el Escritorio, y un checkbox opcional para iniciar la app automáticamente
-con Windows (el mismo mecanismo que el checkbox que ya tiene la app).
+con Windows (escribe el mismo valor del registro que el interruptor de la
+app, así quedan sincronizados). Al desinstalar cierra la app si está en la
+bandeja y quita el inicio automático; las preferencias se conservan.
 
 ## Prueba para verificar que funciona
 

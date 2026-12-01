@@ -13,6 +13,16 @@ public partial class DesktopWidgetWindow : Window
     private const int WsExToolWindow = 0x00000080;   // no aparece en Alt+Tab
     private const int WsExNoActivate = 0x08000000;   // hacer clic no le roba el foco a otras apps
 
+    // Z-order: los widgets viven "pegados al escritorio", siempre debajo de
+    // las ventanas normales, para no taparse nunca con la ventana de la app
+    // (ni con ninguna otra) al mostrarse, al arrastrarlos o al hacerles clic.
+    private const int WmWindowPosChanging = 0x0046;
+    private const uint SwpNoSize = 0x0001;
+    private const uint SwpNoMove = 0x0002;
+    private const uint SwpNoZOrder = 0x0004;
+    private const uint SwpNoActivate = 0x0010;
+    private static readonly IntPtr HwndBottom = new(1);
+
     private readonly double? _savedLeft;
     private readonly double? _savedTop;
     private readonly int _slot;
@@ -44,6 +54,28 @@ public partial class DesktopWidgetWindow : Window
         var handle = new WindowInteropHelper(this).Handle;
         var style = GetWindowLong(handle, GwlExStyle);
         SetWindowLong(handle, GwlExStyle, style | WsExToolWindow | WsExNoActivate);
+
+        HwndSource.FromHwnd(handle)?.AddHook(KeepAtBottomHook);
+        SetWindowPos(handle, HwndBottom, 0, 0, 0, 0, SwpNoMove | SwpNoSize | SwpNoActivate);
+    }
+
+    /// <summary>
+    /// Cada vez que Windows va a cambiar el orden de esta ventana (al
+    /// mostrarla, al hacerle clic, al arrastrarla), la manda al fondo.
+    /// </summary>
+    private static IntPtr KeepAtBottomHook(IntPtr hwnd, int msg, IntPtr wParam, IntPtr lParam, ref bool handled)
+    {
+        if (msg == WmWindowPosChanging && lParam != IntPtr.Zero)
+        {
+            var pos = Marshal.PtrToStructure<WindowPos>(lParam);
+            if ((pos.Flags & SwpNoZOrder) == 0)
+            {
+                pos.HwndInsertAfter = HwndBottom;
+                Marshal.StructureToPtr(pos, lParam, fDeleteOld: false);
+            }
+        }
+
+        return IntPtr.Zero;
     }
 
     private void OnMouseLeftButtonDown(object sender, MouseButtonEventArgs e)
@@ -96,7 +128,10 @@ public partial class DesktopWidgetWindow : Window
     {
         var workArea = SystemParameters.WorkArea;
         var left = _savedLeft ?? workArea.Right - ActualWidth - 48;
-        var top = _savedTop ?? workArea.Top + 64 + _slot * 190;
+        // El espacio entre widgets crece con el tamaño elegido, para que en
+        // "Grande" el segundo widget no se monte sobre el primero.
+        var scale = (Content as WidgetViewModelBase)?.Scale ?? 1.0;
+        var top = _savedTop ?? workArea.Top + 64 + _slot * 220 * scale;
 
         var minLeft = SystemParameters.VirtualScreenLeft;
         var minTop = SystemParameters.VirtualScreenTop;
@@ -106,6 +141,21 @@ public partial class DesktopWidgetWindow : Window
         Left = Math.Max(minLeft, Math.Min(left, maxLeft));
         Top = Math.Max(minTop, Math.Min(top, maxTop));
     }
+
+    [StructLayout(LayoutKind.Sequential)]
+    private struct WindowPos
+    {
+        public IntPtr Hwnd;
+        public IntPtr HwndInsertAfter;
+        public int X;
+        public int Y;
+        public int Cx;
+        public int Cy;
+        public uint Flags;
+    }
+
+    [DllImport("user32.dll", SetLastError = true)]
+    private static extern bool SetWindowPos(IntPtr hWnd, IntPtr hWndInsertAfter, int x, int y, int cx, int cy, uint flags);
 
     [DllImport("user32.dll", EntryPoint = "GetWindowLongW")]
     private static extern int GetWindowLong(IntPtr hWnd, int nIndex);

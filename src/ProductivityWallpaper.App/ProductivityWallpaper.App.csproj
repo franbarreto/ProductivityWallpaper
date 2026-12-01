@@ -14,7 +14,15 @@
     <RootNamespace>ProductivityWallpaper.App</RootNamespace>
     <AssemblyName>ProductivityWallpaper</AssemblyName>
     <ApplicationIcon>Assets\app.ico</ApplicationIcon>
-    <Version>1.1.0</Version>
+    <Version>1.2.0</Version>
+    <!-- Versión limpia ("1.2.0") en Propiedades del .exe, sin el hash de git. -->
+    <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
+    <Product>Productivity Wallpaper</Product>
+    <AssemblyTitle>Productivity Wallpaper</AssemblyTitle>
+    <Description>Fondos de pantalla con frases según tus intereses, para Windows 10/11.</Description>
+    <Company>Fran Barreto</Company>
+    <Authors>Fran Barreto</Authors>
+    <Copyright>Copyright © 2026 Fran Barreto</Copyright>
     <!-- Solo se empaquetan los textos de .NET en inglés y español: las demás
          carpetas de idiomas del SDK no se usan y engordan el publish. -->
     <SatelliteResourceLanguages>en;es</SatelliteResourceLanguages>
